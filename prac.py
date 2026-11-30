@@ -1,7 +1,7 @@
+from pylab import *
 import numpy as np
 import pandas as pd
 import sys
-from pylab import *
 from sklearn.decomposition import PCA
 import seaborn as sns
 
@@ -10,12 +10,11 @@ file = sys.argv[1]
 df = pd.read_csv(file, sep='\t')
 df.info()
 print("Data from data.csv",df,sep='\n',end='\n\n')
-#^delete the print once done
 
-#removes the gene_id and gene_name columns and the
+
 df1 = df[df.columns[2:]]
 print(df1)
-#^delete the print once done
+
 
 new = np.log2(df1+1).T
 print(new)
@@ -42,7 +41,7 @@ plt.xlabel(f'PC1 ({pc1_vr}%)')
 plt.ylabel(f'PC2 ({pc2_vr}%)')
 plt.title('PCA of Normal vs Primary vs Metastatic Melanoma')
 plt.savefig('pca_plot.png', dpi=300, bbox_inches='tight')
-#plt.show()
+plt.show()
 
 df_name = df.set_index('gene_name')
 samples = df_name[df_name.columns[1:]]
@@ -72,7 +71,7 @@ plt.xlabel('Cell Type')
 plt.ylabel('JUN (c-Jun)')
 plt.title('c-Jun Expression by Cell Type')
 plt.savefig('bar_plot2.png', dpi=300, bbox_inches='tight')
-#plt.show()
+plt.show()
 
 
 

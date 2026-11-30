@@ -1,0 +1,103 @@
+# **Analysis of Melanoma Cell Lines**
+
+## About this project
+This is a Python script used to analyze RNASeq gene count data produced from the nf-core rnaseq pipeline.
+This script outputs include a PCA, a heatmap of the top 50 most variable genes, 
+and a bar graph of the raw counts.
+
+## Input
+- File --> tsv file from the RNA Seq pipeline output located in the star_salmon folder
+  - e.g. `salmon.merged.gene_counts.tsv` (the default name from the nfcore/rnaseq pipeline)
+  - first 2 standard columns: 
+    - `gene_id` --> the rows should contain the unique ID's from the Ensembl database
+    - `gene_name` --> the rows should contain the name of the specific gene  
+  - the remaining columns headers should be the specific samples that you selected
+    - the columns should be named 'group_replicate' (must contain '_')
+    - each of the rows will contain the raw read count value for the specific gene in that row
+
+## Requirements 
+- Python 3.9.6
+- Packages: 
+  - pandas (`import pandas as pd`)
+  - numpy (`import numpy as np`)
+  - seaborn (`import seaborn as sns`)
+  - matplotlib (`from pylab import *`)
+  - sklearn.decomposition (`from sklearn.decomposition import PCA`)
+- Copy and paste the below into your terminal to install the necessary packages: 
+```
+pip install pandas numpy matplotlib seaborn scikit-learn
+```
+
+## How to run this code 
+1) Download this repository as a zip file to your computer to obtain the code.
+2) Locate the file - it should appear in the downloads folder on your computer.
+3) Open the unzipped folder on PyCharm or use your computers terminal to open the folder using `cd`.
+4) Run the script 
+   - Terminal: go into the project folder using `cd` then the `path to the unzipped folder`->
+   run the script using `python3` then add the `script_name.py` and the gene raw count file `gene_counts.tsv`
+   - PyCharm: select current file -> edit configurations -> add new run configuration ->
+   search for `Python` -> under the `Run` portion -> select your appropriate project
+   -> select the appropriate script you would like to run -> 
+   then copy and paste the path of the tsv file into the `script parameters` region -> 
+   then select `OK` at the bottom of the screen -> press the play button at the top of the screen to run the script  
+5) The graphs are then saved to the project folder 
+
+
+## What the script does
+After completing the run of the nfcore RNASeq pipeline, the output should be a 
+tsv file type.
+
+1) Import all necessary modules
+
+2) Convert the tsv file into a readable data table
+
+3) Remove the first 2 columns of the data table to make the data more accessible for creation of graphs 
+
+4) Calculate the log of the values in the table and swaps the data's rows and columns. 
+   - This step removes any values whose gene reads = 0 and
+   also compresses the range of counts to avoid large counts from skewing the analysis. 
+
+5) Create a PCA
+   - The code determines the 2 areas where the samples differ the most out of all of the gene counts converting it to %
+   - Assigns the groups based upon their name by removing the information after the '_'
+   - Creates a scatterplot of the PC1 and PC2 % colored by the different groups
+6) Create a heatmap of the top 50 most variable genes in your raw count
+   - Re-utilizes the data frame containing the `gene_name` column
+   - Separates the top 50 genes that contain the most variation in expression in the data 
+   - Creates a heatmap based on indicated colors, axis labels, and chosen raw count data 
+7) Create a bar graph
+   - Enter your gene of choice into the `.loc[...]` line
+   - The bars will display the raw gene counts for your gene of choice on the Y-axis 
+   - X-axis groups come from the labels used earlier/columns samples names without '_'
+   - The graph will create error bars which are representative of the replicates 
+
+## Output
+The output will be 3 separate `.png` files: 1 PCA image, 1 heatmap image, and 1 bar graph. 
+The images will be saved to the same folder where the script is located. The terminal will print
+the output of what each of the new data frames. During the run a "plots" window will pop up displaying 
+a preview of the graphs. 
+
+## Data Source 
+This project used the following data:
+  - Dataset: GEO accession GSE284779 (raw reads downloaded from SRA)
+    https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE284779
+  - Samples: 
+
+| Sample Name | SRR Accession | Cell Line | Group |
+|-------------|---------------|-----------|-------|
+| normal_25   | SRR19328825   |    NHEM   |Normal |
+| normal_24   | SRR19328824   |    NHEM   |Normal |
+| sbcl2_18    | SRR19328818   |   Sbcl-2  |Primary melanoma |
+| sbcl2_19    | SRR19328819   |   Sbcl-2  |Primary melanoma |
+| wm3211_16   | SRR19328816   |   WM3211  |Metastatic melanoma |
+| wm3211_17   | SRR19328817   |   WM3211  |Metastatic melanoma |
+
+  - Original Study: Kappelmann-Fenzl M, Gebhard C, Matthies AO, Kuphal S, Rehli M, Bosserhoff AK. C-Jun drives melanoma progression in PTEN wild type melanoma cells. Cell Death Dis. 2019 Aug 5;10(8):584. doi: 10.1038/s41419-019-1821-9. PMID: 31378787; PMCID: PMC6680049.
+    https://pmc.ncbi.nlm.nih.gov/articles/PMC6680049/
+  - How my counts were made: 
+    - nfcore/rnaseq v3.28.0
+    - Nextflow 26.10.6 
+    - SingularityPRO 4.1.2
+    - Slurm on SDSC Expanse
+    - Human genome GRCh38 (Ensembl 116)
+    - SRA Toolkit 2.10.9 (prefetch, fasterq-dump)
