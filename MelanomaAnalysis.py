@@ -11,7 +11,7 @@ df = pd.read_csv(file, sep='\t')
 df.info()
 print("Data from data.csv",df,sep='\n',end='\n\n')
 
-
+#Keep only the sample columns and log2-transform for PCA
 df1 = df[df.columns[2:]]
 print(df1)
 
@@ -19,6 +19,7 @@ print(df1)
 new = np.log2(df1+1).T
 print(new)
 
+#Run PCA and plot PC1 vs PC2, colored by group
 pca = PCA(n_components=2)
 scores = pca.fit_transform(new)
 print(scores)
@@ -43,6 +44,7 @@ plt.title('PCA of Normal vs Primary vs Metastatic Melanoma')
 plt.savefig('pca_plot.png', dpi=300, bbox_inches='tight')
 plt.show()
 
+#Heatmap of the 50 most variable genes
 df_name = df.set_index('gene_name')
 samples = df_name[df_name.columns[1:]]
 log_h = np.log2(samples + 1)
@@ -64,6 +66,7 @@ title('Top 50 most variable genes')
 savefig('heatmap.png', dpi=150, bbox_inches='tight')
 show()
 
+#Bar graph of c-jun raw counts by group 
 plt.figure()
 bp_samples = samples.loc['JUN']
 sns.barplot(x=labels, y= bp_samples)
